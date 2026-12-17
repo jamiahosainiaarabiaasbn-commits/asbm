@@ -352,13 +352,27 @@ function loadAll(){
  return LOADP
 }
 async function dbList(type,asc){const a=((DB&&DB[type])||[]).slice();return asc?a:a.reverse()}
+/* অফলাইনে পাসওয়ার্ড যাচাইয়ের জন্য শুধু হ্যাশ এই ডিভাইসে থাকে */
+const pwHash=async(p,salt)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+p)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+const saveTok=t=>{tok=t;localStorage.bs_tok=t;sessionStorage.bs_tok=t};
+async function pwRemember(p){try{const salt=String(Math.random()).slice(2);localStorage.bs_pw=salt+':'+await pwHash(p,salt)}catch(e){}}
 async function login(){
- const m=$('#lg_m');m.textContent='লগইন হচ্ছে…';
- try{tok=await api('login',{user:$('#lg_u').value.trim(),password:$('#lg_p').value});localStorage.bs_tok=tok;DB=null;go()}catch(e){m.textContent=e.message}
+ const m=$('#lg_m'),p=$('#lg_p').value;m.textContent='লগইন হচ্ছে…';
+ try{saveTok(await api('login',{password:p}));await pwRemember(p);DB=null;const v=await idb('get');if(v&&typeof v==='object'){DB=v;prep()}go()}
+ catch(e){
+  if(/সংযোগ হয়নি/.test(e.message)){
+   const [salt,h]=(localStorage.bs_pw||'').split(':'),t=localStorage.bs_tok||'',v=await idb('get');
+   if(h&&v&&+t.split('.')[0]>Date.now()){
+    if(await pwHash(p,salt)!==h){m.textContent='পাসওয়ার্ড ভুল';return}
+    tok=sessionStorage.bs_tok=t;DB=v;prep();go();return
+   }
+  }
+  m.textContent=e.message
+ }
 }
-function logout(quiet){tok='';DB=null;localStorage.removeItem('bs_tok');idb('clear');$('#sidebar').classList.remove('open');syncUI();if(!quiet||true)showLogin()}
+function logout(quiet){tok='';DB=null;localStorage.removeItem('bs_tok');sessionStorage.removeItem('bs_tok');localStorage.removeItem('bs_pw');idb('clear');$('#sidebar').classList.remove('open');syncUI();if(!quiet||true)showLogin()}
 function showLogin(){
- $('#view').innerHTML=`<div class="content-card" style="max-width:420px;margin:30px auto;text-align:center"><img class="about-logo" style="margin:0 auto 12px" src="${logo()}" alt=""><h3 style="margin:0 0 4px">${esc(ST.name||DEF.name)}</h3><p class="page-sub" style="margin:0 0 16px">শুধু মাদরাসার অফিসিয়াল ব্যবহারের জন্য</p><div class="field"><input id="lg_u" placeholder="ইউজারনেম" autocapitalize="none" autocomplete="username" onkeydown="if(event.key==='Enter')$('#lg_p').focus()"></div><div class="field"><input id="lg_p" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div><p><button class="primary" onclick="login()">প্রবেশ করুন</button></p><p class="msg" id="lg_m"></p><p><small><a href="#" onclick="setUp();return false" style="color:var(--acc)">⚙ ওয়েব অ্যাপ URL / সেটিং</a>${DEMO?'':' · <a href="#" onclick="demoOn();return false" style="color:var(--acc)">👁 ডেমো দেখুন</a>'}</small></p></div>`}
+ $('#view').innerHTML=`<div class="content-card" style="max-width:420px;margin:30px auto;text-align:center"><img class="about-logo" style="margin:0 auto 12px" src="${logo()}" alt=""><h3 style="margin:0 0 4px">${esc(ST.name||DEF.name)}</h3><p class="page-sub" style="margin:0 0 16px">শুধু মাদরাসার অফিসিয়াল ব্যবহারের জন্য</p><div class="field"><input id="lg_p" type="password" placeholder="পাসওয়ার্ড" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"></div><p><button class="primary" onclick="login()">প্রবেশ করুন</button></p><p class="msg" id="lg_m"></p><p><small><a href="#" onclick="setUp();return false" style="color:var(--acc)">⚙ ওয়েব অ্যাপ URL / সেটিং</a>${DEMO?'':' · <a href="#" onclick="demoOn();return false" style="color:var(--acc)">👁 ডেমো দেখুন</a>'}</small></p></div>`}
 
 const DEF={name:'জামিয়া হুসাইনিয়া আরাবিয়া আদর্শ শিশু বিদ্যানিকেতন',shortName:'জামিয়া হুসাইনিয়া আরাবিয়া',established:'',address:'',director:'',designation:'',nazem:'',nazemId:'',nazemDes:'',phone:'',email:'',website:'',departments:'',description:'দ্বীনি শিক্ষা প্রতিষ্ঠান।',mission:'কুরআন-সুন্নাহর আলোকে আদর্শ, নৈতিক ও যোগ্য প্রজন্ম গড়ে তোলা।',facilities:'',logo:'',dirPhoto:''};
 ST={...DEF};
@@ -1391,11 +1405,11 @@ function setUp(){
 async function suSave(){
  const u=($('#su_u').value||'').trim(),p=$('#su_p')?$('#su_p').value:'';
  if(u&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(u))return say('URL ঠিক নয় — https://script.google.com/…/exec এর মতো হতে হবে');
- if(p){try{await api('setpass',{password:p});flash('✓ পাসওয়ার্ড বদলেছে',3000)}catch(e){return say(e.message)}}
- if(u!==API||DEMO){if(u){localStorage.bs_api=u;localStorage.removeItem('bs_demo')}else localStorage.removeItem('bs_api');localStorage.removeItem('bs_tok');try{idb('clear')}catch(e){}location.reload();return}
+ if(p){try{await api('setpass',{password:p});await pwRemember(p);flash('✓ পাসওয়ার্ড বদলেছে',3000)}catch(e){return say(e.message)}}
+ if(u!==API||DEMO){if(u){localStorage.bs_api=u;localStorage.removeItem('bs_demo')}else localStorage.removeItem('bs_api');localStorage.removeItem('bs_tok');sessionStorage.removeItem('bs_tok');localStorage.removeItem('bs_pw');try{idb('clear')}catch(e){}location.reload();return}
  frmClose()}
-function demoOn(){localStorage.bs_demo='1';localStorage.removeItem('bs_tok');location.reload()}
-function demoOff(){localStorage.removeItem('bs_demo');localStorage.removeItem('bs_tok');location.reload()}
+function demoOn(){localStorage.bs_demo='1';localStorage.removeItem('bs_tok');sessionStorage.removeItem('bs_tok');location.reload()}
+function demoOff(){localStorage.removeItem('bs_demo');localStorage.removeItem('bs_tok');sessionStorage.removeItem('bs_tok');location.reload()}
 function demoReset(){if(confirm('নমুনা তথ্য আগের অবস্থায় ফিরবে। চালাবেন?')){localStorage.removeItem(DK);location.reload()}}
 
 /* ===== ডেমো মোড: ওয়েব অ্যাপ ছাড়াই ব্রাউজারে চালিয়ে দেখার জন্য (তথ্য শুধু এই ব্রাউজারে) ===== */
@@ -1448,7 +1462,7 @@ function LOCAL_DB(){
 let NAV=0,AUTO=0,RENEW=0;
 async function renew(){
  if(RENEW||!navigator.onLine)return;RENEW=1;
- try{tok=await api('renew',{token:tok});localStorage.bs_tok=tok;if(await loadAll())go(1)}
+ try{saveTok(await api('renew',{token:tok}));if(await loadAll())go(1)}
  catch(e){if(!/সংযোগ হয়নি/.test(e.message)&&!live()){showLogin();syncUI()}}
  finally{RENEW=0}
 }
@@ -1507,8 +1521,8 @@ $('#appv').textContent=APPV;syncUI();try{if(sessionStorage.bs_ref){sessionStorag
 const ROLE={admin:'অ্যাডমিন (সব কাজ)',editor:'সম্পাদক (তথ্য যোগ/বদল)',viewer:'দর্শক (শুধু দেখা)'};
 const me=()=>{try{return JSON.parse(decodeURIComponent(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))))}catch(e){return{u:'demo',r:'admin',n:'ডেমো'}}};
 function acct(){const m=me();$('#sidebar').classList.remove('open');
- openFrm(`<h3>👤 আমার অ্যাকাউন্ট</h3><p style="margin:0 0 12px"><b>${esc(m.n||m.u)}</b><br><small>${esc(m.u)} · ${ROLE[m.r]||''}</small></p><div class="field"><label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="ac_p" type="password" autocomplete="new-password"></div><div class="fbtn"><button class="primary" onclick="acPass()">💾 পাসওয়ার্ড বদলান</button>${m.r==='admin'&&!DEMO?'<button class="secondary" onclick="users()">👥 ব্যবহারকারী</button><button class="secondary" onclick="setUp()">⚙ সেটিং</button>':''}<button class="secondary" onclick="frmClose()">বন্ধ</button></div><p class="msg" id="frm_m"></p>`)}
-async function acPass(){const p=$('#ac_p').value;if(p.length<6)return say('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');try{await api('setpass',{password:p});frmClose();flash('✓ পাসওয়ার্ড বদলেছে',3000)}catch(e){say(e.message)}}
+ openFrm(`<h3>🔑 পাসওয়ার্ড ও সেটিং</h3><div class="field"><label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="ac_p" type="password" autocomplete="new-password"></div><div class="fbtn"><button class="primary" onclick="acPass()">💾 পাসওয়ার্ড বদলান</button>${m.r==='admin'&&!DEMO?'<button class="secondary" onclick="setUp()">⚙ সেটিং</button>':''}<button class="secondary" onclick="frmClose()">বন্ধ</button></div><p class="msg" id="frm_m"></p>`)}
+async function acPass(){const p=$('#ac_p').value;if(p.length<6)return say('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে');try{await api('setpass',{password:p});await pwRemember(p);frmClose();flash('✓ পাসওয়ার্ড বদলেছে',3000)}catch(e){say(e.message)}}
 let UL=[];
 async function users(){openFrm('<h3>👥 ব্যবহারকারী</h3><div id="us_l">লোড হচ্ছে…</div><div class="fbtn"><button class="secondary" onclick="acct()">← ফিরুন</button></div>');
  try{UL=await api('users');$('#us_l').innerHTML=UL.map((x,i)=>`<div class="notice"><div class="ni">👤</div><div style="min-width:0;flex:1"><strong>${esc(x.name||x.username)}</strong><small>${esc(x.username)} · ${ROLE[x.role]||''}</small></div><button class="secondary" onclick="userEdit(${i})">✏️</button></div>`).join('')+'<p><button class="primary" onclick="userEdit(-1)">➕ নতুন ব্যবহারকারী</button></p>'}catch(e){$('#us_l').textContent=e.message}}
