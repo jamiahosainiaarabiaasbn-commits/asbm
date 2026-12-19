@@ -1576,5 +1576,21 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live()&&D
 addEventListener('online',()=>{syncUI();if(!live()&&tok&&DB)renew();if(live())loadAll().then(ch=>{if(ch)go(1)}).catch(()=>{})});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 </script>
+<style id="perf">
+/* ===== গতি বাড়ানো ও দ্রুত স্ক্রলে রং-ঝিলিক বন্ধ ===== */
+body::before,[data-theme=dark] body::before{display:none!important;content:none!important}
+body{transition:none!important;background:radial-gradient(560px 380px at 0 0,rgba(18,184,134,.14),transparent 70%) no-repeat,radial-gradient(560px 380px at 100% 0,rgba(14,165,233,.09),transparent 70%) no-repeat,var(--bg)!important}
+[data-theme=dark] body{background:radial-gradient(560px 380px at 0 0,rgba(18,184,134,.10),transparent 70%) no-repeat,radial-gradient(560px 380px at 100% 0,rgba(14,165,233,.07),transparent 70%) no-repeat,var(--bg)!important}
+html{background:var(--bg)}
+.topbar,.iconbtn,.bnav{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.topbar{box-shadow:0 2px 8px rgba(5,60,53,.35)!important}
+@media(max-width:800px){.bnav{background:#05352f!important;box-shadow:0 3px 10px rgba(0,0,0,.35)!important}}
+.sidebar:not(.open){box-shadow:none!important}
+#view>*{animation:none!important}
+.welcome,.content-card,.panel,.stat,.stats .stat,.service,.director-card,.fbox,.tc{box-shadow:0 1px 4px rgba(5,60,53,.14)!important}
+.service:hover{box-shadow:0 2px 8px rgba(5,60,53,.2)!important}
+.service .big,.primary,.tabs button.on,.at-p.on,.notice .ni{box-shadow:0 2px 5px rgba(11,90,69,.25)!important}
+.row,.service,.nav{transition:none!important}
+</style>
 </body>
 </html>
