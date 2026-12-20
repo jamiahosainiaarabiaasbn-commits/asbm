@@ -563,7 +563,12 @@ const bn2=v=>{const m=markOf(v);return m==='A'?'অনু.':m==='W'?'স্থ�
 function shHTML(x){
  const d=x.data,c=d.calc||{},sb=d.subs||{},has=Object.keys(sb).length,bk=c.rule?.books?.length?c.rule.books:Object.keys(sb),fl=c.fail||[],tr=(l,v)=>`<tr class="tt"><td colspan="2">${l}</td><td colspan="3">${v}</td></tr>`,gp=(v,b)=>{const m=markOf(v);if(m===null||m==='W')return['—','—'];if(m==='A'||fl.includes(b))return['F','০'];const g=grOf(m);return[g[1],bn(String(g[2]))]},show=v=>{const m=markOf(v);return m==='A'?'অনুপস্থিত':m==='W'?'স্থগিত':v==null||v===''?'—':bn(v)};
  return `<div class="sheet"><div class="sh-h"><img src="${logo()}" alt=""><div><h2>${esc(ST.name)}</h2><p>${esc(ST.address)}</p>${ST.phone?`<p>মোবাইল: ${esc(ST.phone)}</p>`:''}</div></div><div class="sh-t">রেজাল্ট সিট — ${esc(d.exam)}</div><div class="sh-i"><div>নাম: <b>${esc(d.name)}</b></div><div>শ্রেণি: <b>${esc(d.cls)}</b></div><div>রোল: <b>${esc(bn(d.roll))}</b></div><div>${d.father?'পিতার নাম: <b>'+esc(d.father)+'</b>':''}</div>${d.year?`<div>সন: <b>${esc(d.year)}</b></div>`:''}</div><table><tr><th style="width:60px">ক্রমিক</th><th>কিতাব</th><th style="width:110px">প্রাপ্ত নম্বর</th><th style="width:90px">লেটার গ্রেড</th><th style="width:90px">গ্রেড পয়েন্ট</th></tr>${has?bk.map((b,i)=>`<tr><td>${bn(i+1)}</td><td>${esc(b)}</td><td class="${fl.includes(b)?'fl':''}">${esc(show(sb[b]))}</td><td>${gp(sb[b],b)[0]}</td><td>${gp(sb[b],b)[1]}</td></tr>`).join('')+tr('মোট নম্বর',esc(nb(d.marks||'')))+tr('গড় নম্বর',esc(nb(d.avg||''))):tr('ফলাফল',esc(nb(d.marks||'')))}${c.div?(c.gpa!==undefined&&!['স্থগিত','অনুপস্থিত','অসম্পূর্ণ'].includes(c.div)?tr('জিপিএ (GPA)',esc(bn(c.gpa.toFixed(2))))+tr('লেটার গ্রেড',esc(c.div)+(c.div==='F'?' (অকৃতকার্য)':'')):tr('ফলাফল',esc(c.div))):''}${c.pos?tr('মেধাস্থান',od(c.pos)):''}</table><div class="sh-d">গ্রেডিং: ${GRADES.map(g=>g[3]+' = '+g[1]+' ('+bn(String(g[2]))+')').join(' · ')}</div><div class="sh-d">প্রদানের তারিখ: ${new Intl.DateTimeFormat('bn-BD',{dateStyle:'long'}).format(new Date())}</div><div class="sh-s">${shSig(RSG())}</div></div>`}
-function wmSheets(){try{const u=logo();document.querySelectorAll('#shw .sheet').forEach(el=>{if(!el.querySelector(':scope>.wm')){const m=document.createElement('img');m.className='wm';m.alt='';m.src=u;el.prepend(m)}})}catch(e){}}
+function fitNames(){document.querySelectorAll('#shw .sh-h h2').forEach(h=>{let f=19;h.style.fontSize=f+'px';const p=h.parentElement;while(f>9&&h.scrollWidth>p.clientWidth+1){f-=.5;h.style.fontSize=f+'px'}})}
+window.addEventListener('beforeprint',()=>{const sh=[...document.querySelectorAll('#shw .sheet')];if(!sh.length)return;
+ if(!document.getElementById('pgcss')&&!document.getElementById('pgsheet'))document.head.insertAdjacentHTML('beforeend','<style id="pgsheet">@media print{@page{size:A4 portrait;margin:8mm}}</style>');
+ sh.forEach(el=>{el.style.zoom='';el.style.width='698px';el.style.maxWidth='none';const h=el.offsetHeight,z=Math.min(1,1040/h);el.dataset.z=z;if(z<1)el.style.zoom=z})});
+window.addEventListener('afterprint',()=>{document.querySelectorAll('#shw .sheet').forEach(el=>{el.style.zoom='';el.style.width='';el.style.maxWidth=''});document.getElementById('pgsheet')?.remove()});
+function wmSheets(){try{fitNames();const u=logo();document.querySelectorAll('#shw .sheet').forEach(el=>{if(!el.querySelector(':scope>.wm')){const m=document.createElement('img');m.className='wm';m.alt='';m.src=u;el.prepend(m)}})}catch(e){}}
 function showSh(a){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="sheetPdf()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+a.map(shHTML).join('');$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0;wmSheets()}
 function showHTML(h){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="sheetPdf()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+h;$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0;wmSheets()}
 let BIOBACK=false;
@@ -1060,11 +1065,11 @@ async function noticeBuild(id){
   else if(first){
    c.font="34px 'Amiri Quran','Amiri',serif";c.textAlign='center';c.fillStyle='#7a5a10';c.fillText('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',W/2,112);
    const lx=165,ly=225;c.beginPath();c.arc(lx,ly,80,0,Math.PI*2);c.fillStyle=GD;c.fill();c.save();c.beginPath();c.arc(lx,ly,74,0,Math.PI*2);c.closePath();c.fillStyle='#fff';c.fill();c.clip();if(logoI)cov(logoI,lx-74,ly-74,148,148);c.restore();
-   const cx=(lx+90+W-M)/2,nl=wrap(ST.name||'',44,700,W-M-lx-110-70);let yy=190;
-   nl.forEach((l,i)=>T(l,cx,yy+i*56,44,700,'center',D));yy+=nl.length*56-6;
+   const cx=(lx+90+W-M)/2,nw=W-M-lx-110-70;let nsz=44;c.font=`700 ${nsz}px ${FN}`;while(nsz>20&&c.measureText(ST.name||'').width>nw){nsz--;c.font=`700 ${nsz}px ${FN}`}
+   let yy=190;T(ST.name||'',cx,yy,nsz,700,'center',D);yy+=50;
    if(ST.address){T(ST.address,cx,yy+14,24,400,'center','#444');yy+=36}
    const ct=[ST.phone?'মোবাইল: '+ST.phone:'',ST.email,ST.website].filter(Boolean).join('  |  ');if(ct){T(ct,cx,yy+14,22,400,'center','#444');yy+=34}
-   const hy=Math.max(330,yy+30);c.fillStyle=G;c.fillRect(M,hy,W-2*M,6);c.fillStyle=GD;c.fillRect(M,hy+11,W-2*M,2.5);
+   const hy=Math.max(320,yy+30);c.fillStyle=G;c.fillRect(M,hy,W-2*M,6);c.fillStyle=GD;c.fillRect(M,hy+11,W-2*M,2.5);
    y=hy+70;
   }else if(app){y=150}else{
    const lx=M+50,ly=118;c.beginPath();c.arc(lx,ly,36,0,Math.PI*2);c.fillStyle=GD;c.fill();c.save();c.beginPath();c.arc(lx,ly,32,0,Math.PI*2);c.closePath();c.fillStyle='#fff';c.fill();c.clip();if(logoI)cov(logoI,lx-32,ly-32,64,64);c.restore();
@@ -1163,7 +1168,7 @@ async function sheetPdf(){
    });
    if(!cols){cols=[{h:'',w:1}];rows=[[sub.join(' ')]]}
    cols.forEach((c,i)=>{const col=rows.map(r=>r[i]).filter(v=>typeof v==='string');if(col.length&&col.reduce((a,v)=>a+v.length,0)/col.length>12)c.al='left'});
-   return{title,sub:sub.join('\n'),cols,rows,foot,signs:signs&&signs.length?signs:undefined,nohead:!cols.some(c=>c.h)}
+   return{fit:rows.length<=40,title,sub:sub.join('\n'),cols,rows,foot,signs:signs&&signs.length?signs:undefined,nohead:!cols.some(c=>c.h)}
   });
   const nm=(secs[0].title||'শিট').replace(/[\\/:*?"<>|\s]+/g,'-');
   const pages=await tableBuild({sections:secs,file:(secs.length>1?nm+'-সব':nm)+'.pdf'});
@@ -1203,11 +1208,11 @@ async function tableBuild(o){
   else if(first){
    c.font="34px 'Amiri Quran','Amiri',serif";c.textAlign='center';c.fillStyle='#7a5a10';c.fillText('بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',W/2,112);
    const lx=165,ly=225;c.beginPath();c.arc(lx,ly,80,0,Math.PI*2);c.fillStyle=GD;c.fill();c.save();c.beginPath();c.arc(lx,ly,74,0,Math.PI*2);c.closePath();c.fillStyle='#fff';c.fill();c.clip();if(logoI)cov(logoI,lx-74,ly-74,148,148);c.restore();
-   const cx=(lx+90+W-M)/2,nl=wrap(ST.name||'',44,700,W-M-lx-110-70);let yy=190;
-   nl.forEach((l,i)=>T(l,cx,yy+i*56,44,700,'center',D));yy+=nl.length*56-6;
+   const cx=(lx+90+W-M)/2,nw=W-M-lx-110-70;let nsz=44;c.font=`700 ${nsz}px ${FN}`;while(nsz>20&&c.measureText(ST.name||'').width>nw){nsz--;c.font=`700 ${nsz}px ${FN}`}
+   let yy=190;T(ST.name||'',cx,yy,nsz,700,'center',D);yy+=50;
    if(ST.address){T(ST.address,cx,yy+14,24,400,'center','#444');yy+=36}
    const ct=[ST.phone?'মোবাইল: '+ST.phone:'',ST.email,ST.website].filter(Boolean).join('  |  ');if(ct){T(ct,cx,yy+14,22,400,'center','#444');yy+=34}
-   const hy=Math.max(330,yy+30);c.fillStyle=G;c.fillRect(M,hy,W-2*M,6);c.fillStyle=GD;c.fillRect(M,hy+11,W-2*M,2.5);
+   const hy=Math.max(320,yy+30);c.fillStyle=G;c.fillRect(M,hy,W-2*M,6);c.fillStyle=GD;c.fillRect(M,hy+11,W-2*M,2.5);
    y=hy+70;
   }else if(app){y=150}else{
    const lx=M+50,ly=118;c.beginPath();c.arc(lx,ly,36,0,Math.PI*2);c.fillStyle=GD;c.fill();c.save();c.beginPath();c.arc(lx,ly,32,0,Math.PI*2);c.closePath();c.fillStyle='#fff';c.fill();c.clip();if(logoI)cov(logoI,lx-32,ly-32,64,64);c.restore();
@@ -1216,19 +1221,20 @@ async function tableBuild(o){
  };
  const BOT=H-130,LIM=H-112,TXL=M+30,TW=W-2*TXL,groups=[];
  (o.sections||[o]).forEach(o=>{const g0=pages.length,sc=TW/o.cols.reduce((s,q)=>s+q.w,0),cw=o.cols.map(q=>q.w*sc);
- newPage(true);
- T(o.title,W/2,y,42,700,'center',D);c.fillStyle=GD;c.fillRect(W/2-60,y+14,120,4);y+=62;
- if(o.sub){wrap(o.sub,26,400,TW).forEach(l=>{T(l,W/2,y,26,400,'center','#333');y+=38});y+=8}
- const head=()=>{if(o.nohead)return;c.fillStyle=D;c.fillRect(TXL,y,TW,58);let x=TXL;o.cols.forEach((q,i)=>{T(q.h,x+cw[i]/2,y+38,24,700,'center','#fff');x+=cw[i]});y+=58};
+ const run=f=>{newPage(true);
+ T(o.title,W/2,y,42*f,700,'center',D);c.fillStyle=GD;c.fillRect(W/2-60,y+14*f,120,4);y+=62*f;
+ if(o.sub){wrap(o.sub,26*f,400,TW).forEach(l=>{T(l,W/2,y,26*f,400,'center','#333');y+=38*f});y+=8*f}
+ const head=()=>{if(o.nohead)return;c.fillStyle=D;c.fillRect(TXL,y,TW,58*f);let x=TXL;o.cols.forEach((q,i)=>{T(q.h,x+cw[i]/2,y+38*f,24*f,700,'center','#fff');x+=cw[i]});y+=58*f};
  head();
  o.rows.forEach((r,ri)=>{
-   let ci=0;const cells=r.map(q=>{const sp=(q&&q.s)||1,t=q&&q.t!==undefined?q.t:q,w=cw.slice(ci,ci+sp).reduce((a,b)=>a+b,0),k={ci,w,ls:wrap(String(t==null?'':t),23,r.tt?700:400,w-22)};ci+=sp;return k}),lh=34,rh=Math.max(54,Math.max(...cells.map(k=>k.ls.length))*lh+20);
+   let ci=0;const cells=r.map(q=>{const sp=(q&&q.s)||1,t=q&&q.t!==undefined?q.t:q,w=cw.slice(ci,ci+sp).reduce((a,b)=>a+b,0),k={ci,w,ls:wrap(String(t==null?'':t),23*f,r.tt?700:400,w-22)};ci+=sp;return k}),lh=34*f,rh=Math.max(54*f,Math.max(...cells.map(k=>k.ls.length))*lh+20*f);
    if(y+rh>BOT){newPage(false);head()}
    c.fillStyle=r.tt?'#dcece4':ri%2?'#f1f8f5':'#fff';c.fillRect(TXL,y,TW,rh);c.strokeStyle='#cfe3da';c.lineWidth=1.5;c.strokeRect(TXL,y,TW,rh);
-   cells.forEach(k=>{const x=TXL+cw.slice(0,k.ci).reduce((a,b)=>a+b,0),al=o.cols[k.ci].al||'center',ty=y+(rh-k.ls.length*lh)/2+25;k.ls.forEach((l,m)=>T(l,al==='left'?x+12:x+k.w/2,ty+m*lh,23,r.tt?700:400,al,'#111'));if(k.ci){c.strokeStyle='#cfe3da';c.beginPath();c.moveTo(x,y);c.lineTo(x,y+rh);c.stroke()}});
+   cells.forEach(k=>{const x=TXL+cw.slice(0,k.ci).reduce((a,b)=>a+b,0),al=o.cols[k.ci].al||'center',ty=y+(rh-k.ls.length*lh)/2+25*f;k.ls.forEach((l,m)=>T(l,al==='left'?x+12:x+k.w/2,ty+m*lh,23*f,r.tt?700:400,al,'#111'));if(k.ci){c.strokeStyle='#cfe3da';c.beginPath();c.moveTo(x,y);c.lineTo(x,y+rh);c.stroke()}});
    y+=rh});
-  if(o.foot&&o.foot.length){y+=14;o.foot.forEach(t=>wrap(t,22,400,TW).forEach(l=>{if(y+34>BOT)newPage(false);T(l,TXL,y+22,22,400,'left','#333');y+=32}))}
- if(o.sign!==false){y+=40;if(y+215>LIM)newPage(false);const sl=o.signs||['প্রধান শিক্ষক','পরিচালক'],n=sl.length,sy=y+80,x0=M+34,sp=(W-2*x0)/n,lw=Math.min(300,sp-50);sl.forEach((lb,k)=>{const cx=x0+sp*(k+.5);c.fillStyle='#333';c.fillRect(cx-lw/2,sy,lw,1.6);T(lb,cx,sy+38,n>3?24:28,600,'center','#111');T('তারিখ: ...............',cx,sy+74,22,400,'center','#555')})}
+  if(o.foot&&o.foot.length){y+=14*f;o.foot.forEach(t=>wrap(t,22*f,400,TW).forEach(l=>{if(y+34*f>BOT)newPage(false);T(l,TXL,y+22*f,22*f,400,'left','#333');y+=32*f}))}
+ if(o.sign!==false){y+=40*f;if(y+215*f>LIM)newPage(false);const sl=o.signs||['প্রধান শিক্ষক','পরিচালক'],n=sl.length,sy=y+80*f,x0=M+34,sp=(W-2*x0)/n,lw=Math.min(300,sp-50);sl.forEach((lb,k)=>{const cx=x0+sp*(k+.5);c.fillStyle='#333';c.fillRect(cx-lw/2,sy,lw,1.6);T(lb,cx,sy+38*f,(n>3?24:28)*f,600,'center','#111');T('তারিখ: ...............',cx,sy+74*f,22*f,400,'center','#555')})}
+ };let f=1;run(f);if(o.fit)while(pages.length-g0>1&&f>.6){pages.length=g0;f=Math.round((f-.06)*100)/100;run(f)}
  groups.push([g0,pages.length])});
  groups.forEach(g=>{for(let i=g[0];i<g[1];i++){c=pages[i].c;
    /* জলছাপ টেবিলের উপরে হালকা করে, যাতে সারির রঙে ঢাকা না পড়ে */
@@ -1596,6 +1602,18 @@ html{background:var(--bg)}
 </style>
 <style id="wmcss">
 .sheet{position:relative}
+.sheet{padding:16px 20px}
+.sh-h img{width:58px!important;height:58px!important}
+.sh-h>div{min-width:0}
+.sh-h h2{font-size:19px;white-space:nowrap}
+.sh-h p{font-size:11px}
+.sh-t{font-size:15px;margin:10px 0;padding:5px}
+.sh-i{font-size:12.5px;gap:4px 16px;margin-bottom:8px}
+.sheet table{font-size:12.5px}
+.sheet th,.sheet td{padding:5px 8px}
+.sh-d{font-size:11px;margin-top:8px}
+.sh-s{margin-top:40px;font-size:12px}
+@media print{.sheet{overflow:hidden}}
 .sheet>.wm{position:absolute;left:50%;top:50%;width:64%;max-width:430px;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;opacity:.08;pointer-events:none;z-index:3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>
 <style id="logofix">.sh-h img{border-radius:0!important;object-fit:contain!important;background:#fff}</style>
