@@ -563,8 +563,9 @@ const bn2=v=>{const m=markOf(v);return m==='A'?'অনু.':m==='W'?'স্থ�
 function shHTML(x){
  const d=x.data,c=d.calc||{},sb=d.subs||{},has=Object.keys(sb).length,bk=c.rule?.books?.length?c.rule.books:Object.keys(sb),fl=c.fail||[],tr=(l,v)=>`<tr class="tt"><td colspan="2">${l}</td><td colspan="3">${v}</td></tr>`,gp=(v,b)=>{const m=markOf(v);if(m===null||m==='W')return['—','—'];if(m==='A'||fl.includes(b))return['F','০'];const g=grOf(m);return[g[1],bn(String(g[2]))]},show=v=>{const m=markOf(v);return m==='A'?'অনুপস্থিত':m==='W'?'স্থগিত':v==null||v===''?'—':bn(v)};
  return `<div class="sheet"><div class="sh-h"><img src="${logo()}" alt=""><div><h2>${esc(ST.name)}</h2><p>${esc(ST.address)}</p>${ST.phone?`<p>মোবাইল: ${esc(ST.phone)}</p>`:''}</div></div><div class="sh-t">রেজাল্ট সিট — ${esc(d.exam)}</div><div class="sh-i"><div>নাম: <b>${esc(d.name)}</b></div><div>শ্রেণি: <b>${esc(d.cls)}</b></div><div>রোল: <b>${esc(bn(d.roll))}</b></div><div>${d.father?'পিতার নাম: <b>'+esc(d.father)+'</b>':''}</div>${d.year?`<div>সন: <b>${esc(d.year)}</b></div>`:''}</div><table><tr><th style="width:60px">ক্রমিক</th><th>কিতাব</th><th style="width:110px">প্রাপ্ত নম্বর</th><th style="width:90px">লেটার গ্রেড</th><th style="width:90px">গ্রেড পয়েন্ট</th></tr>${has?bk.map((b,i)=>`<tr><td>${bn(i+1)}</td><td>${esc(b)}</td><td class="${fl.includes(b)?'fl':''}">${esc(show(sb[b]))}</td><td>${gp(sb[b],b)[0]}</td><td>${gp(sb[b],b)[1]}</td></tr>`).join('')+tr('মোট নম্বর',esc(nb(d.marks||'')))+tr('গড় নম্বর',esc(nb(d.avg||''))):tr('ফলাফল',esc(nb(d.marks||'')))}${c.div?(c.gpa!==undefined&&!['স্থগিত','অনুপস্থিত','অসম্পূর্ণ'].includes(c.div)?tr('জিপিএ (GPA)',esc(bn(c.gpa.toFixed(2))))+tr('লেটার গ্রেড',esc(c.div)+(c.div==='F'?' (অকৃতকার্য)':'')):tr('ফলাফল',esc(c.div))):''}${c.pos?tr('মেধাস্থান',od(c.pos)):''}</table><div class="sh-d">গ্রেডিং: ${GRADES.map(g=>g[3]+' = '+g[1]+' ('+bn(String(g[2]))+')').join(' · ')}</div><div class="sh-d">প্রদানের তারিখ: ${new Intl.DateTimeFormat('bn-BD',{dateStyle:'long'}).format(new Date())}</div><div class="sh-s">${shSig(RSG())}</div></div>`}
-function showSh(a){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="sheetPdf()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+a.map(shHTML).join('');$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0}
-function showHTML(h){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="sheetPdf()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+h;$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0}
+function wmSheets(){try{const u=logo();document.querySelectorAll('#shw .sheet').forEach(el=>{if(!el.querySelector(':scope>.wm')){const m=document.createElement('img');m.className='wm';m.alt='';m.src=u;el.prepend(m)}})}catch(e){}}
+function showSh(a){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="sheetPdf()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+a.map(shHTML).join('');$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0;wmSheets()}
+function showHTML(h){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="sheetPdf()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+h;$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0;wmSheets()}
 let BIOBACK=false;
 function shClose(){$('#pgcss')?.remove();PAGES=[];$('#shw').style.display='none';$('#shw').innerHTML='';document.body.style.overflow='';if(BIOBACK){BIOBACK=false;const f=$('#frm');if(f&&f.innerHTML){f.style.display='block';document.body.style.overflow='hidden'}}}
 function sheet(id){const x=RES.find(r=>r.id===id);if(!x)return;const g=calcExam(RES,exKey(x)).find(g=>g.cls===x.data.cls);showSh([g.rows.find(r=>r.id===id)])}
@@ -583,7 +584,7 @@ R.result=async()=>{
 };
 
 /* ===== শ্রেণিভিত্তিক ফলাফল শিট (PDF) ===== */
-let PAGES=[],PFILE='';
+let PAGES=[],PFILE='',WMI=null;
 const FONT="'Tiro Bangla','Noto Serif Bengali','Noto Sans Bengali',serif";
 function drawPages(g,E){
  const W=1754,H=1240,K=1.6,X=60,TW=W-120,{books,pass}=g.rule,n=books.length;
@@ -619,6 +620,7 @@ function drawPages(g,E){
    txt([...GPASS,'F','অনুপস্থিত','স্থগিত'].map(d=>`${d}: ${num(cnt(d))}জন`).join(', ')+extra+'।',X,y+30,TW,24,500,'left');
    sigPut(c,SGI.n,X+160,H-92,260,58);sigPut(c,SGI.d,W-250,H-92,260,58);txt('তারিখ: ...............',X+160,H-38,320,24);txt('তারিখ: ...............',W-250,H-38,320,24);c.beginPath();c.moveTo(X,H-90);c.lineTo(X+320,H-90);c.stroke();txt('প্রধান শিক্ষক',X+160,H-66,320,24,500);c.beginPath();c.moveTo(W-410,H-90);c.lineTo(W-90,H-90);c.stroke();txt('পরিচালক',W-250,H-66,320,24,500)}
   if(total>PER)txt(`পৃষ্ঠা ${bn(p+1)}/${bn(Math.ceil(total/PER))}`,W/2,H-38,200,18,400,'center');
+  if(WMI){c.save();c.globalAlpha=.1;c.beginPath();c.arc(W/2,H/2+10,300,0,Math.PI*2);c.clip();const q=Math.max(600/WMI.width,600/WMI.height),dw=WMI.width*q,dh=WMI.height*q;c.drawImage(WMI,W/2-dw/2,H/2+10-dh/2,dw,dh);c.restore()}
   pages.push(cv)
  }
  return pages
@@ -634,7 +636,7 @@ async function tabSheet(cls){
   const bad=ok.filter(g=>g.rows.some(r=>r.data.calc.div==='অসম্পূর্ণ'));
   if(bad.length&&!confirm('কিছু ছাত্রর সব কিতাবের নম্বর দেওয়া হয়নি ('+bad.map(g=>g.cls).join(', ')+')। তারপরও শিট তৈরি করবেন?'))return;
   await Promise.race([Promise.all([400,700].map(w=>document.fonts.load(`${w} 24px 'Tiro Bangla'`,'বাংলা'))).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
-  await signImgs();const pages=ok.flatMap(g=>drawPages(g,E));
+  await signImgs();WMI=await logoLoad().catch(()=>null);const pages=ok.flatMap(g=>drawPages(g,E));
   showSh([]);PAGES=pages;PFILE=`ফলাফল-${cls||'সব শ্রেণি'}-${E.name}`.replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
   document.head.insertAdjacentHTML('beforeend','<style id="pgcss">@media print{@page{size:A4 landscape;margin:0}}</style>');
   $('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="pdfDown()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+pages.map(p=>`<img class="pg" src="${p.toDataURL('image/jpeg',.95)}" alt="ফলাফল শিট">`).join('')
@@ -1193,7 +1195,7 @@ async function tableBuild(o){
  const newPage=first=>{
   cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;c=cv.getContext('2d');c.scale(K,K);
   c.fillStyle='#fff';c.fillRect(0,0,W,H);
-  if(logoI&&!o.wmTop){c.save();c.globalAlpha=.06;c.beginPath();c.arc(W/2,H/2+40,270,0,Math.PI*2);c.clip();cov(logoI,W/2-270,H/2-230,540,540);c.restore()}
+  if(false){c.save();c.globalAlpha=.06;c.beginPath();c.arc(W/2,H/2+40,270,0,Math.PI*2);c.clip();cov(logoI,W/2-270,H/2-230,540,540);c.restore()}
   c.strokeStyle=G;c.lineWidth=5;c.strokeRect(34,34,W-68,H-68);c.strokeStyle=GD;c.lineWidth=2;c.strokeRect(47,47,W-94,H-94);
   [[34,34],[W-34,34],[W-34,H-34],[34,H-34]].forEach(q=>dia(q[0],q[1],9));
   pages.push({cv,c});
@@ -1230,7 +1232,7 @@ async function tableBuild(o){
  groups.push([g0,pages.length])});
  groups.forEach(g=>{for(let i=g[0];i<g[1];i++){c=pages[i].c;
    /* জলছাপ টেবিলের উপরে হালকা করে, যাতে সারির রঙে ঢাকা না পড়ে */
-   if(o.wmTop&&logoI){c.save();c.globalAlpha=.1;c.beginPath();c.arc(W/2,H/2+40,300,0,Math.PI*2);c.clip();cov(logoI,W/2-300,H/2-260,600,600);c.restore()}c.fillStyle=GD;c.fillRect(M,H-104,W-2*M,2);if(g[1]-g[0]>1)T('পাতা '+bn(i-g[0]+1)+' / '+bn(g[1]-g[0]),W/2,H-66,21,400,'center','#666')}});
+   if(logoI){c.save();c.globalAlpha=.1;c.beginPath();c.arc(W/2,H/2+40,300,0,Math.PI*2);c.clip();cov(logoI,W/2-300,H/2-260,600,600);c.restore()}c.fillStyle=GD;c.fillRect(M,H-104,W-2*M,2);if(g[1]-g[0]>1)T('পাতা '+bn(i-g[0]+1)+' / '+bn(g[1]-g[0]),W/2,H-66,21,400,'center','#666')}});
  PFILE=o.file;return pages.map(p=>p.cv)}
 
 /* ===== ক্লাস রুটিন PDF: শ্রেণি অনুযায়ী ও উস্তাদ অনুযায়ী ===== */
@@ -1591,6 +1593,10 @@ html{background:var(--bg)}
 .service:hover{box-shadow:0 2px 8px rgba(5,60,53,.2)!important}
 .service .big,.primary,.tabs button.on,.at-p.on,.notice .ni{box-shadow:0 2px 5px rgba(11,90,69,.25)!important}
 .row,.service,.nav{transition:none!important}
+</style>
+<style id="wmcss">
+.sheet{position:relative}
+.sheet>.wm{position:absolute;left:50%;top:50%;width:64%;max-width:430px;aspect-ratio:1/1;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;opacity:.08;pointer-events:none;z-index:3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>
 </body>
 </html>
