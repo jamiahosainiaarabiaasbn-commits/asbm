@@ -535,7 +535,7 @@ const r2=n=>(Math.round((n+1e-9)*100)/100);
 function markOf(v){const t=en(nfc(v));if(/^(অ|অনু|অনু\.|অনুপস্থিত|a|ab)$/i.test(t))return'A';if(t===nfc('স্থগিত'))return'W';return /^\d+(\.\d+)?$/.test(t)&&+t<=100?+t:null}
 const exKey=r=>r.data.examId||r.data.exam;
 function ranks(a){const g={},m={};a.forEach(x=>{const v=parseFloat(en(x.data.marks));if(!isNaN(v)){const k=(x.data.examId||x.data.exam)+'|'+x.data.cls;(g[k]=g[k]||[]).push([x.id,v])}});
- Object.values(g).forEach(l=>{l.sort((p,q)=>q[1]-p[1]);l.forEach((e,i)=>{m[e[0]]=i&&e[1]===l[i-1][1]?m[l[i-1][0]]:i+1})});return m}
+ Object.values(g).forEach(l=>{l.sort((p,q)=>q[1]-p[1]);let pp=0;l.forEach((e,i)=>{if(!i||e[1]!==l[i-1][1])pp++;m[e[0]]=pp})});return m}
 function ruleFor(cls,rows){
  const c=CLS.find(z=>z.data.name===cls)?.data||{},books=c.books?.length?c.books:[...new Set(rows.flatMap(r=>Object.keys(r.data.subs||{})))],pass={};
  String(c.pass||'').split(/[,\n;،]+/).forEach(p=>{const i=p.lastIndexOf('=');if(i<0)return;const b=books.find(x=>nfc(x)===nfc(p.slice(0,i))),v=parseFloat(en(p.slice(i+1).trim()));if(b&&!isNaN(v))pass[b]=v});
@@ -551,7 +551,7 @@ function calcClass(rows,rule){
   const graded=!['স্থগিত','অনুপস্থিত','অসম্পূর্ণ'].includes(div);
   return{...r,data:{...r.data,marks:graded?String(total):'',avg:graded?String(av):'',calc:{rule,div,fail,gpa,pos:0}}}});
  const g=out.filter(r=>r.data.marks!==''),key=r=>(r.data.calc.div==='F'?0:1)*1e12+r.data.calc.gpa*1e7+ +r.data.marks;
- g.sort((a,b)=>key(b)-key(a));g.forEach((r,i)=>r.data.calc.pos=i&&key(r)===key(g[i-1])?g[i-1].data.calc.pos:i+1);
+ g.sort((a,b)=>key(b)-key(a));let pp=0;g.forEach((r,i)=>{if(!i||key(r)!==key(g[i-1]))pp++;r.data.calc.pos=pp});
  return out
 }
 function calcExam(all,key){
