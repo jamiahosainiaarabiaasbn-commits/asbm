@@ -289,7 +289,7 @@ body::before{background:radial-gradient(circle at 0% 0%,rgba(18,184,134,.22),tra
 <div id="frm"></div>
 <nav class="bnav" id="bnav"></nav>
 <script>
-/* তথ্য থাকে গুগল সীটে। এই অ্যাপ শুধু পাসওয়ার্ড দিয়ে পড়ে ও দেখায়। ঠিকানা DEFAULT_API তে */
+/* তথ্য থাকে গুগল শিটে। এই অ্যাপ শুধু পাসওয়ার্ড দিয়ে পড়ে ও দেখায়। ঠিকানা DEFAULT_API তে */
 /* পরে Apps Script ওয়েব অ্যাপ URL পেলে নিচের '' এর ভেতরে বসালেই সবার জন্য চালু হবে */
 const DEFAULT_API='';
 let API=String(localStorage.bs_api||DEFAULT_API||'').trim();if(/[?&]demo=1/.test(location.search))try{localStorage.bs_demo='1'}catch(e){}
@@ -562,14 +562,77 @@ let RES=[],CLS=[],GE='',GM=new Date().toISOString().slice(0,7),FTAB='e';
 const bn2=v=>{const m=markOf(v);return m==='A'?'অনু.':m==='W'?'স্থগিত':typeof m==='number'?bn(String(m).padStart(2,'0')):'—'};
 function shHTML(x){
  const d=x.data,c=d.calc||{},sb=d.subs||{},has=Object.keys(sb).length,bk=c.rule?.books?.length?c.rule.books:Object.keys(sb),fl=c.fail||[],tr=(l,v)=>`<tr class="tt"><td colspan="2">${l}</td><td colspan="3">${v}</td></tr>`,gp=(v,b)=>{const m=markOf(v);if(m===null||m==='W')return['—','—'];if(m==='A'||fl.includes(b))return['F','০'];const g=grOf(m);return[g[1],bn(String(g[2]))]},show=v=>{const m=markOf(v);return m==='A'?'অনুপস্থিত':m==='W'?'স্থগিত':v==null||v===''?'—':bn(v)};
- return `<div class="sheet"><div class="sh-h"><img src="${dlogo()}" alt=""><div><h2>${esc(ST.name)}</h2><p>${esc(ST.address)}</p>${ST.phone?`<p>মোবাইল: ${esc(ST.phone)}</p>`:''}</div></div><div class="sh-t">রেজাল্ট সিট — ${esc(d.exam)}</div><div class="sh-i"><div>নাম: <b>${esc(d.name)}</b></div><div>শ্রেণি: <b>${esc(d.cls)}</b></div><div>রোল: <b>${esc(bn(d.roll))}</b></div><div>${d.father?'পিতার নাম: <b>'+esc(d.father)+'</b>':''}</div>${d.year?`<div>সন: <b>${esc(d.year)}</b></div>`:''}</div><table><tr><th style="width:60px">ক্রমিক</th><th>কিতাব</th><th style="width:110px">প্রাপ্ত নম্বর</th><th style="width:90px">লেটার গ্রেড</th><th style="width:90px">গ্রেড পয়েন্ট</th></tr>${has?bk.map((b,i)=>`<tr><td>${bn(i+1)}</td><td>${esc(b)}</td><td class="${fl.includes(b)?'fl':''}">${esc(show(sb[b]))}</td><td>${gp(sb[b],b)[0]}</td><td>${gp(sb[b],b)[1]}</td></tr>`).join('')+tr('মোট নম্বর',esc(nb(d.marks||'')))+tr('গড় নম্বর',esc(nb(d.avg||''))):tr('ফলাফল',esc(nb(d.marks||'')))}${c.div?(c.gpa!==undefined&&!['স্থগিত','অনুপস্থিত','অসম্পূর্ণ'].includes(c.div)?tr('জিপিএ (GPA)',esc(bn(c.gpa.toFixed(2))))+tr('লেটার গ্রেড',esc(c.div)+(c.div==='F'?' (অকৃতকার্য)':'')):tr('ফলাফল',esc(c.div))):''}${c.pos?tr('মেধাস্থান',od(c.pos)):''}</table><div class="sh-d">গ্রেডিং: ${GRADES.map(g=>g[3]+' = '+g[1]+' ('+bn(String(g[2]))+')').join(' · ')}</div><div class="sh-d">প্রদানের তারিখ: ${new Intl.DateTimeFormat('bn-BD',{dateStyle:'long'}).format(new Date())}</div><div class="sh-s">${shSig(RSG())}</div></div>`}
+ return `<div class="sheet"><div class="sh-h"><img src="${dlogo()}" alt=""><div><h2>${esc(ST.name)}</h2><p>${esc(ST.address)}</p>${ST.phone?`<p>মোবাইল: ${esc(ST.phone)}</p>`:''}</div></div><div class="sh-t">রেজাল্ট শিট — ${esc(d.exam)}</div><div class="sh-i"><div>নাম: <b>${esc(d.name)}</b></div><div>শ্রেণি: <b>${esc(d.cls)}</b></div><div>রোল: <b>${esc(bn(d.roll))}</b></div><div>${d.father?'পিতার নাম: <b>'+esc(d.father)+'</b>':''}</div>${d.year?`<div>সন: <b>${esc(d.year)}</b></div>`:''}</div><table><tr><th style="width:60px">ক্রমিক</th><th>কিতাব</th><th style="width:110px">প্রাপ্ত নম্বর</th><th style="width:90px">লেটার গ্রেড</th><th style="width:90px">গ্রেড পয়েন্ট</th></tr>${has?bk.map((b,i)=>`<tr><td>${bn(i+1)}</td><td>${esc(b)}</td><td class="${fl.includes(b)?'fl':''}">${esc(show(sb[b]))}</td><td>${gp(sb[b],b)[0]}</td><td>${gp(sb[b],b)[1]}</td></tr>`).join('')+tr('মোট নম্বর',esc(nb(d.marks||'')))+tr('গড় নম্বর',esc(nb(d.avg||''))):tr('ফলাফল',esc(nb(d.marks||'')))}${c.div?(c.gpa!==undefined&&!['স্থগিত','অনুপস্থিত','অসম্পূর্ণ'].includes(c.div)?tr('জিপিএ (GPA)',esc(bn(c.gpa.toFixed(2))))+tr('লেটার গ্রেড',esc(c.div)+(c.div==='F'?' (অকৃতকার্য)':'')):tr('ফলাফল',esc(c.div))):''}${c.pos?tr('মেধাস্থান',od(c.pos)):''}</table><div class="sh-d">গ্রেডিং: ${GRADES.map(g=>g[3]+' = '+g[1]+' ('+bn(String(g[2]))+')').join(' · ')}</div><div class="sh-d">প্রদানের তারিখ: ${new Intl.DateTimeFormat('bn-BD',{dateStyle:'long'}).format(new Date())}</div><div class="sh-s">${shSig(RSG())}</div></div>`}
 function fitNames(){document.querySelectorAll('#shw .sh-h h2').forEach(h=>{let f=19;h.style.fontSize=f+'px';const p=h.parentElement;while(f>9&&h.scrollWidth>p.clientWidth+1){f-=.5;h.style.fontSize=f+'px'}})}
 window.addEventListener('beforeprint',()=>{const sh=[...document.querySelectorAll('#shw .sheet')];if(!sh.length)return;
  if(!document.getElementById('pgcss')&&!document.getElementById('pgsheet'))document.head.insertAdjacentHTML('beforeend','<style id="pgsheet">@media print{@page{size:A4 portrait;margin:8mm}}</style>');
  sh.forEach(el=>{el.style.zoom='';el.style.width='698px';el.style.maxWidth='none';const h=el.offsetHeight,z=Math.min(1,1040/h);el.dataset.z=z;if(z<1)el.style.zoom=z})});
 window.addEventListener('afterprint',()=>{document.querySelectorAll('#shw .sheet').forEach(el=>{el.style.zoom='';el.style.width='';el.style.maxWidth=''});document.getElementById('pgsheet')?.remove()});
 function wmSheets(){try{fitNames();const u=dlogo();document.querySelectorAll('#shw .sheet').forEach(el=>{if(!el.querySelector(':scope>.wm')){const m=document.createElement('img');m.className='wm';m.alt='';m.src=u;el.prepend(m)}})}catch(e){}}
-function showSh(a){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="sheetPdf()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+a.map(shHTML).join('');$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0;wmSheets()}
+/* প্রতিজনের রেজাল্ট শিট আলাদা A4 (পোর্ট্রেট) পৃষ্ঠায় — সব জায়গায় একই: PDF ডাউনলোড ও প্রিন্ট */
+function showSh(a){
+ $('#shw').innerHTML='<div class="shbar noprint"><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>'+(a.length?'<p style="color:#fff;text-align:center">A4 শিট তৈরি হচ্ছে…</p>':'');
+ $('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0;
+ if(a.length)a4Sheets(a)
+}
+async function a4Sheets(a){
+ try{
+  await Promise.race([Promise.all([400,600,700].map(wt=>document.fonts.load(`${wt} 24px 'Tiro Bangla'`,'বাংলা'))).catch(()=>{}),new Promise(r=>setTimeout(r,4000))]);
+  const logoI=await loadImg(dlogo()),K=a.length>12?1:1.4,pages=[];
+  for(const x of a){pages.push(drawSheetA4(x,logoI,K));await new Promise(r=>setTimeout(r,0))}
+  if($('#shw').style.display==='none')return;
+  PAGES=pages;PFILE=('ফলাফল-'+(a.length===1?a[0].data.name+'-':'')+(a[0].data.exam||'')).replace(/[\\/:*?"<>|]+/g,'-')+'.pdf';
+  $('#pgcss')?.remove();document.head.insertAdjacentHTML('beforeend','<style id="pgcss">@media print{@page{size:A4 portrait;margin:0}}</style>');
+  $('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="pdfDown()">⬇ PDF ডাউনলোড (A4)</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+pages.map(p=>`<img class="pg pgp" src="${p.toDataURL('image/jpeg',.95)}" alt="রেজাল্ট শিট">`).join('')
+ }catch(e){alert('রেজাল্ট শিট তৈরি হয়নি: '+e.message)}
+}
+function drawSheetA4(x,logoI,K){
+ const d=x.data,cc=d.calc||{},sb=d.subs||{},has=Object.keys(sb).length,bk=cc.rule?.books?.length?cc.rule.books:Object.keys(sb),fl=cc.fail||[];
+ const W=1240,H=1754,G='#0b5a45',cv=document.createElement('canvas');cv.width=W*K;cv.height=H*K;
+ const c=cv.getContext('2d');c.scale(K,K);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.textBaseline='middle';
+ const font=(sz,wt=400)=>c.font=`${wt} ${sz}px ${FONT}`;
+ const txt=(t,tx,ty,max,sz,wt=400,al='center',col='#111')=>{t=String(t);font(sz,wt);while(sz>12&&c.measureText(t).width>max)font(--sz,wt);c.fillStyle=col;c.textAlign=al;c.fillText(t,tx,ty)};
+ const show=v=>{const m=markOf(v);return m==='A'?'অনুপস্থিত':m==='W'?'স্থগিত':v==null||v===''?'—':bn(v)};
+ const gp=(v,b)=>{const m=markOf(v);if(m===null||m==='W')return['—','—'];if(m==='A'||fl.includes(b))return['F','০'];const g=grOf(m);return[g[1],bn(String(g[2]))]};
+ /* ওয়াটারমার্ক */
+ if(logoI){c.save();c.globalAlpha=.08;c.beginPath();c.arc(W/2,H/2+20,330,0,Math.PI*2);c.clip();const q=Math.max(660/logoI.width,660/logoI.height),dw=logoI.width*q,dh=logoI.height*q;c.drawImage(logoI,W/2-dw/2,H/2+20-dh/2,dw,dh);c.restore()}
+ /* ফ্রেম */
+ c.strokeStyle=G;c.lineWidth=7;c.strokeRect(40,40,W-80,H-80);c.lineWidth=2;c.strokeRect(54,54,W-108,H-108);
+ /* হেডার */
+ const cx=170,cy=165,r=72;
+ if(logoI){c.save();c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.clip();const q=Math.max(2*r/logoI.width,2*r/logoI.height),sw=logoI.width*q,sh=logoI.height*q;c.drawImage(logoI,cx-sw/2,cy-sh/2,sw,sh);c.restore()}
+ const hx=logoI?270:90,hw=W-hx-90,hal=logoI?'left':'center',hxx=logoI?hx:W/2;
+ txt(ST.name||'',hxx,125,hw,50,700,hal,G);txt(ST.address||'',hxx,185,hw,26,400,hal,'#444');if(ST.phone)txt('মোবাইল: '+ST.phone,hxx,225,hw,26,400,hal,'#444');
+ c.fillStyle=G;c.fillRect(90,262,W-180,4);
+ /* শিরোনাম */
+ c.fillStyle=G;c.fillRect(90,300,W-180,74);txt('রেজাল্ট শিট — '+(d.exam||''),W/2,337,W-240,38,700,'center','#fff');
+ /* ছাত্রের তথ্য */
+ const kv=(l,v,kx,ky,max)=>{font(30,400);const lw=c.measureText(l+' ').width;c.fillStyle='#111';c.textAlign='left';c.fillText(l+' ',kx,ky);txt(v,kx+lw,ky,max-lw,30,700,'left')};
+ const colW=(W-180)/2;
+ kv('নাম:',d.name||'',90,430,colW-10);kv('শ্রেণি:',d.cls||'',90+colW+10,430,colW-10);
+ kv('রোল:',bn(d.roll||''),90,486,colW-10);if(d.father)kv('পিতার নাম:',d.father,90+colW+10,486,colW-10);
+ if(d.year)kv('সন:',d.year,90,542,colW-10);
+ /* ফলাফলের টেবিল: ক্রমিক | কিতাব | প্রাপ্ত নম্বর | লেটার গ্রেড | গ্রেড পয়েন্ট */
+ const rows=[];
+ if(has){bk.forEach((b,i)=>{const g=gp(sb[b],b);rows.push({a:bn(i+1),b:b,v:show(sb[b]),l:g[0],p:g[1],f:fl.includes(b)})});rows.push({t:'মোট নম্বর',v:nb(d.marks||'')});rows.push({t:'গড় নম্বর',v:nb(d.avg||'')})}
+ else rows.push({t:'ফলাফল',v:nb(d.marks||'')});
+ if(cc.div){if(cc.gpa!==undefined&&!['স্থগিত','অনুপস্থিত','অসম্পূর্ণ'].includes(cc.div)){rows.push({t:'জিপিএ (GPA)',v:bn(cc.gpa.toFixed(2))});rows.push({t:'লেটার গ্রেড',v:cc.div+(cc.div==='F'?' (অকৃতকার্য)':'')})}else rows.push({t:'ফলাফল',v:cc.div})}
+ if(cc.pos)rows.push({t:'মেধাস্থান',v:od(cc.pos)});
+ const TY=590,avail=860,rh=Math.min(76,Math.floor(avail/(rows.length+1))),fs=Math.min(32,Math.round(rh*.45)),X=90,TW=W-180,c1=110,c3=210,c4=170,c5=170,c2=TW-c1-c3-c4-c5;
+ const cell=(cx0,cy0,w,h,t,o={})=>{if(o.fill){c.fillStyle=o.fill;c.fillRect(cx0,cy0,w,h)}c.strokeStyle='#333';c.lineWidth=1.6;c.strokeRect(cx0,cy0,w,h);if(t!=null&&t!=='')txt(t,o.al==='left'?cx0+16:cx0+w/2,cy0+h/2,w-26,fs,o.bold?700:400,o.al||'center')};
+ const hd=['ক্রমিক','কিতাব','প্রাপ্ত নম্বর','লেটার গ্রেড','গ্রেড পয়েন্ট'],ws=[c1,c2,c3,c4,c5];let hxp=X;
+ hd.forEach((t,i)=>{cell(hxp,TY,ws[i],rh,t,{fill:'#e3f1ea',bold:1});hxp+=ws[i]});
+ rows.forEach((r0,i)=>{const y=TY+rh*(i+1);
+  if(r0.t){cell(X,y,c1+c2,rh,r0.t,{fill:'#f1f6f3',bold:1,al:'left'});cell(X+c1+c2,y,c3+c4+c5,rh,r0.v,{fill:'#f1f6f3',bold:1})}
+  else{cell(X,y,c1,rh,r0.a);cell(X+c1,y,c2,rh,r0.b,{al:'left'});cell(X+c1+c2,y,c3,rh,r0.v,{fill:r0.f?'#d6d6d6':''});cell(X+c1+c2+c3,y,c4,rh,r0.l);cell(X+c1+c2+c3+c4,y,c5,rh,r0.p)}});
+ const ty=TY+rh*(rows.length+1);
+ txt('গ্রেডিং: '+GRADES.map(g=>g[3]+' = '+g[1]+' ('+bn(String(g[2]))+')').join(' · '),90,ty+36,TW,22,400,'left','#444');
+ txt('প্রদানের তারিখ: '+new Intl.DateTimeFormat('bn-BD',{dateStyle:'long'}).format(new Date()),90,ty+76,TW,24,400,'left','#444');
+ /* স্বাক্ষর */
+ const sg=RSG(),sy=H-190,sw2=300,gap=(TW-sw2*sg.length)/Math.max(1,sg.length-1);
+ sg.forEach((z,i)=>{const sx=sg.length>1?90+i*(sw2+gap):(W-sw2)/2;c.fillStyle='#333';c.fillRect(sx,sy,sw2,2);txt(z.d,sx+sw2/2,sy+32,sw2,28,500);txt('তারিখ: ...............',sx+sw2/2,sy+70,sw2,22,400,'center','#444')});
+ return cv
+}
 function showHTML(h){$('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="sheetPdf()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+h;$('#shw').style.display='block';document.body.style.overflow='hidden';$('#shw').scrollTop=0;wmSheets()}
 let BIOBACK=false;
 function shClose(){$('#pgcss')?.remove();PAGES=[];$('#shw').style.display='none';$('#shw').innerHTML='';document.body.style.overflow='';if(BIOBACK){BIOBACK=false;const f=$('#frm');if(f&&f.innerHTML){f.style.display='block';document.body.style.overflow='hidden'}}}
@@ -582,7 +645,7 @@ R.result=async()=>{
  if(!ex.find(x=>x.id===GE))GE=(ex.find(x=>all.some(r=>exKey(r)===x.id))||ex[0]).id;
  const o=cl.map(c=>c.data.name),gs=calcExam(all,GE).sort((p,q)=>o.indexOf(p.cls)-o.indexOf(q.cls));
  const sel=`<select class="search" onchange="GE=this.value;go(1)">${ex.map(x=>`<option value="${esc(x.id)}" ${x.id===GE?'selected':''}>${esc(x.data.name)}${examYear(x.data)?' ('+esc(examYear(x.data))+')':''}</option>`).join('')}</select>`;
- const top=card(sel+examBar()+(gs.length?`<button class="primary" onclick="tabSheet()">📄 সব শ্রেণির ফলাফল শিট (PDF)</button> <button class="secondary" onclick="sheetAll()">🖨 সবার ব্যক্তিগত সিট</button>`:'<div class="placeholder">এই পরীক্ষার কোনো নম্বর দেওয়া হয়নি। উপরের "✏️ নম্বর এন্ট্রি" চাপুন।</div>'));
+ const top=card(sel+examBar()+(gs.length?`<button class="primary" onclick="tabSheet()">📄 সব শ্রেণির ফলাফল শিট (PDF)</button> <button class="secondary" onclick="sheetAll()">🖨 সবার ব্যক্তিগত শিট</button>`:'<div class="placeholder">এই পরীক্ষার কোনো নম্বর দেওয়া হয়নি। উপরের "✏️ নম্বর এন্ট্রি" চাপুন।</div>'));
  return hd('পরীক্ষার ফলাফল','পরীক্ষা বেছে ফলাফল দেখুন, শিট ডাউনলোড বা প্রিন্ট করুন।')+top+gs.map(g=>{
   const bks=g.rule.books,rows=[...g.rows].sort((a,b)=>(a.data.calc.pos||1e6)-(b.data.calc.pos||1e6)||rollSort(a,b)),cnt=d=>rows.filter(r=>r.data.calc.div===d).length;
   return card(`<p style="font-size:12.5px;color:var(--muted);margin:0 0 8px">পরীক্ষার্থী ${bn(rows.length)} জন · ${GRADES.map(g=>g[1]+' '+bn(cnt(g[1]))).join(' · ')}</p><div class="tablewrap"><table class="lt"><tr><th>স্থান</th><th>রোল</th><th>নাম</th>${bks.map(b=>`<th>${esc(b)}</th>`).join('')}<th>মোট</th><th>গড়</th><th>জিপিএ</th><th>গ্রেড</th><th></th></tr>${rows.map(r=>{const d=r.data,k=d.calc,sb=d.subs||{};return `<tr><td>${k.pos?od(k.pos):'—'}</td><td>${esc(nb(d.roll))}</td><td>${esc(d.name)}</td>${bks.map(b=>`<td${k.fail.includes(b)?' style="background:rgba(229,72,61,.15)"':''}>${esc(bn2(sb[b]))}</td>`).join('')}<td>${esc(nb(d.marks||'—'))}</td><td>${esc(nb(d.avg||'—'))}</td><td>${k.gpa!==undefined&&d.marks!==''?esc(bn(k.gpa.toFixed(2))):'—'}</td><td${k.div==='F'?' style="background:rgba(229,72,61,.15)"':''}>${esc(k.div||'')}</td><td style="white-space:nowrap"><button class="secondary" onclick="sheet('${r.id}')">📄</button> <button class="secondary" onclick="dl('result','${r.id}')">🗑</button></td></tr>`}).join('')}</table></div>${bks.length?`<p style="margin:12px 0 0"><button class="primary" onclick="tabSheet(${esc(JSON.stringify(g.cls))})">📄 এই শ্রেণির ফলাফল শিট (PDF)</button></p>`:'<div class="warn" style="margin-top:10px">এই শ্রেণিতে কিতাব যোগ করা না থাকায় শিট বানানো যাবে না (ছাত্র পাতার নিচে শ্রেণি ব্যবস্থাপনা দেখুন)।</div>'}`,'🎓 '+esc(g.cls)+' <span class="tag">'+bn(rows.length)+' জন</span>')}).join('')
@@ -770,7 +833,7 @@ async function admitShow(sids,cls){
  }catch(e){alert('প্রবেশপত্র তৈরি হয়নি: '+e.message)}
 }
 
-/* ===== 💼 হিসাব: আয়-ব্যয়, ক্যাশবুক, রিপোর্ট, দেনা-পাওনা (শুধু দেখা ও প্রিন্ট; এন্ট্রি হবে গুগল সীটে) ===== */
+/* ===== 💼 হিসাব: আয়-ব্যয়, ক্যাশবুক, রিপোর্ট, দেনা-পাওনা (শুধু দেখা ও প্রিন্ট; এন্ট্রি হবে গুগল শিটে) ===== */
 const FIN_ACC=['হাতে নগদ','ব্যাংক','বিকাশ','নগদ অ্যাপ'],FIN_FUND=['সাধারণ তহবিল','যাকাত তহবিল','দান-সদকা তহবিল','নির্মাণ তহবিল','এতিম-গরিব তহবিল'],
  NONOP=['ধার প্রদান','ধার গ্রহণ','ধার ফেরত আদায়','ধার পরিশোধ'],GF='সাধারণ তহবিল';
 let FN={v:'dash',pre:'m',from:'',to:'',kind:'',cat:'',acct:'',fund:'',q:'',dueF:'open',dueT:'',all:[],due:[]};
@@ -872,7 +935,7 @@ function fnDue(){
  card(`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><select class="search" style="width:auto;margin:0" onchange="FN.dueF=this.value;fnDraw()">${[['open','বাকি আছে'],['done','পরিশোধিত'],['all','সব']].map(([v,l])=>`<option value="${v}" ${FN.dueF===v?'selected':''}>${l}</option>`).join('')}</select><select class="search" style="width:auto;margin:0" onchange="FN.dueT=this.value;fnDraw()">${[['','পাওনা ও দেনা'],['dr','শুধু পাওনা'],['cr','শুধু দেনা']].map(([v,l])=>`<option value="${v}" ${FN.dueT===v?'selected':''}>${l}</option>`).join('')}</select></div>`+
   (list.map(d=>`<div class="stu"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><b>${esc(d.who)}</b> <span class="tag" ${d.k==='cr'?'style="background:rgba(229,72,61,.15);color:#e5483d"':''}>${KN[d.k]}</span><br><small style="color:var(--muted)">${fmtD(d.date)} · ${esc(d.cat)}${d.note?' · '+esc(d.note):''}</small></div><div style="text-align:right;white-space:nowrap"><b>${tk(d.amt)}</b><br><small style="color:${d.rem?'#e5483d':'#08704f'}">${d.rem?'বাকি '+tk(d.rem):'✓ পরিশোধিত'}</small></div></div><div class="fb" style="margin:8px 0"><i class="${d.k==='dr'?'gi':'ge'}" style="width:${d.amt?Math.min(100,d.paid*100/d.amt):0}%"></i></div><small style="color:var(--muted)">${d.k==='dr'?'আদায়':'পরিশোধ'} হয়েছে ${tk(d.paid)}</small>${eb('due',d.id)}</div>`).join('')||none),'🤝 তালিকা')+'<p class="page-sub" style="font-size:12px">আদায়/পরিশোধ হলে ✏️ চেপে "এ পর্যন্ত আদায়" ঘরে মোট টাকা বদলান, আর টাকা ঢুকলে/বের হলে "আয়-ব্যয় এন্ট্রি"-তেও যোগ করুন।</p>'}
 
-/* ===== সম্পাদনা ব্যবস্থা: যোগ, এডিট ও মোছা (সব তথ্য সংরক্ষণ হয় গুগল সীটে) ===== */
+/* ===== সম্পাদনা ব্যবস্থা: যোগ, এডিট ও মোছা (সব তথ্য সংরক্ষণ হয় গুগল শিটে) ===== */
 function DBL(t){return(DB&&DB[t])||[]}
 const TODAY=()=>new Date().toLocaleDateString('en-CA');
 /* ===== স্বাক্ষরের ছবি: মুহতামিম ও নাযেমে তালিমাত (sign-muhtamim.png / sign-nazem.png) ===== */
@@ -1143,7 +1206,7 @@ const tpickFld=(id,val)=>{const s=tidList(val);return `<div class="dys" id="${id
 function pgShow(pages){
  showSh([]);PAGES=pages;$('#pgcss')?.remove();document.head.insertAdjacentHTML('beforeend','<style id="pgcss">@media print{@page{size:A4 portrait;margin:0}}</style>');
  $('#shw').innerHTML=`<div class="shbar noprint"><button class="primary" onclick="pdfDown()">⬇ PDF ডাউনলোড</button><button class="secondary" onclick="print()">🖨 প্রিন্ট</button><button class="secondary" onclick="shClose()">✕ বন্ধ</button></div>`+pages.map(p=>`<img class="pg pgp" src="${p.toDataURL('image/jpeg',.95)}" alt="তালিকা">`).join('')}
-/* ===== স্ক্রিনে দেখানো শিট (রেজাল্ট সীট, রসিদ, ক্যাশবুক ইত্যাদি) থেকে PDF ===== */
+/* ===== স্ক্রিনে দেখানো শিট (রেজাল্ট শিট, রসিদ, ক্যাশবুক ইত্যাদি) থেকে PDF ===== */
 async function sheetPdf(){
  try{
   const sh=[...document.querySelectorAll('#shw .sheet')];if(!sh.length)return alert('PDF করার মতো কিছু পাওয়া যায়নি');
@@ -1444,7 +1507,7 @@ function feeEd(sid){
 /* ===== সেটিং: ওয়েব অ্যাপ URL (শুধু এই ব্রাউজারে সেভ থাকে) ও পাসওয়ার্ড ===== */
 function showSetup(){$('#view').innerHTML=`<div class="content-card" style="max-width:420px;margin:30px auto;text-align:center"><img class="about-logo" style="margin:0 auto 12px" src="${logo()}" alt=""><h3 style="margin:0 0 4px">${esc(ST.name||DEF.name)}</h3><p class="page-sub" style="margin:0 0 14px">শুধু মাদরাসার অফিসিয়াল ব্যবহারের জন্য</p><p style="line-height:1.8;margin:0 0 10px">এটি মাদরাসার অফিসিয়াল ব্যবস্থাপনা সিস্টেম। শুধু অনুমোদিত ব্যবহারকারীরা প্রবেশ করতে পারবেন। সিস্টেম এখনো চালু হয়নি।</p><p><button class="primary" onclick="demoOn()">👁 ডেমো দেখুন</button></p><p><small style="color:var(--muted)">নমুনা তথ্যে পুরো সিস্টেম ঘুরে দেখুন</small></p><p><small><a href="#" onclick="setUp();return false" style="color:var(--muted)">⚙ অ্যাডমিন</a></small></p></div>`}
 function setUp(){
- openFrm(`<h3>⚙ সেটিং</h3><div class="field"><label>ওয়েব অ্যাপ URL (শুধু এই ব্রাউজারে সেভ থাকবে)</label><input id="su_u" value="${esc(API)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>${live()&&!DEMO?'<div class="field"><label>নতুন পাসওয়ার্ড (বদলাতে চাইলে লিখুন, না চাইলে ফাঁকা রাখুন)</label><input id="su_p" type="password" autocomplete="new-password"></div>':''}${DEMO?'<div class="warn">এখন ডেমো মোড চালু — নমুনা তথ্য এই ব্রাউজারেই সেভ হচ্ছে, গুগল সীটে নয়।</div>':''}<div class="fbtn"><button class="primary" onclick="suSave()">💾 সেভ করুন</button><button class="secondary" onclick="frmClose()">বাতিল</button>${DEMO?'':'<button class="secondary" onclick="demoOn()">👁 ডেমো দেখুন</button>'}${DEMO?'<button class="secondary" onclick="demoOff()">ডেমো মোড বন্ধ</button><button class="secondary" onclick="demoReset()">নমুনা তথ্য রিসেট</button>':''}</div><p class="msg" id="frm_m"></p>`)}
+ openFrm(`<h3>⚙ সেটিং</h3><div class="field"><label>ওয়েব অ্যাপ URL (শুধু এই ব্রাউজারে সেভ থাকবে)</label><input id="su_u" value="${esc(API)}" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></div>${live()&&!DEMO?'<div class="field"><label>নতুন পাসওয়ার্ড (বদলাতে চাইলে লিখুন, না চাইলে ফাঁকা রাখুন)</label><input id="su_p" type="password" autocomplete="new-password"></div>':''}${DEMO?'<div class="warn">এখন ডেমো মোড চালু — নমুনা তথ্য এই ব্রাউজারেই সেভ হচ্ছে, গুগল শিটে নয়।</div>':''}<div class="fbtn"><button class="primary" onclick="suSave()">💾 সেভ করুন</button><button class="secondary" onclick="frmClose()">বাতিল</button>${DEMO?'':'<button class="secondary" onclick="demoOn()">👁 ডেমো দেখুন</button>'}${DEMO?'<button class="secondary" onclick="demoOff()">ডেমো মোড বন্ধ</button><button class="secondary" onclick="demoReset()">নমুনা তথ্য রিসেট</button>':''}</div><p class="msg" id="frm_m"></p>`)}
 async function suSave(){
  const u=($('#su_u').value||'').trim(),p=$('#su_p')?$('#su_p').value:'';
  if(u&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(u))return say('URL ঠিক নয় — https://script.google.com/…/exec এর মতো হতে হবে');
@@ -1478,7 +1541,7 @@ function LOCAL_DB(){
  const res=[[1,C1,[85,78,90,82]],[2,C1,[70,66,'অনু.',60]],[3,C1,[55,40,62,48]],[4,C2,[92,88,95]],[5,C2,[60,30,58]],[6,C2,[75,70,68]]].map(([n,c,v])=>W('result',{examId:E,exam:EN,cls:c,sid:stu[n-1].id,name:stu[n-1].data.name,roll:stu[n-1].data.roll,father:stu[n-1].data.father,year:'২০২৬',subs:Object.fromEntries((c===C1?B1:B2).map((b,i)=>[b,String(v[i])]))}));
  const L=o=>W('ledger',{ref:'',who:'',note:'',fund:'সাধারণ তহবিল',...o});
  return{
-  settings:[W('settings',{name:'জামিয়া হুসাইনিয়া আরাবিয়া আদর্শ শিশু বিদ্যানিকেতন',shortName:'জামিয়া হুসাইনিয়া আরাবিয়া',established:'২০২১ ইং',address:'থানা রোড, মেলান্দহ, জামালপুর',director:'মাওলানা নমুনা পরিচালক',designation:'মুহতামিম',phone:'০১৭০০-০০০০০০',email:'info@example.com',website:'',departments:'নাযেরা,হিফয,কিতাব বিভাগ',facilities:'আবাসিক, লাইব্রেরি',description:'এটি ডেমো মোডের নমুনা তথ্য। আসল তথ্য আসবে গুগল সীট থেকে।',mission:'',logo:'',dirPhoto:''})],
+  settings:[W('settings',{name:'জামিয়া হুসাইনিয়া আরাবিয়া আদর্শ শিশু বিদ্যানিকেতন',shortName:'জামিয়া হুসাইনিয়া আরাবিয়া',established:'২০২১ ইং',address:'থানা রোড, মেলান্দহ, জামালপুর',director:'মাওলানা নমুনা পরিচালক',designation:'মুহতামিম',phone:'০১৭০০-০০০০০০',email:'info@example.com',website:'',departments:'নাযেরা,হিফয,কিতাব বিভাগ',facilities:'আবাসিক, লাইব্রেরি',description:'এটি ডেমো মোডের নমুনা তথ্য। আসল তথ্য আসবে গুগল শিট থেকে।',mission:'',logo:'',dirPhoto:''})],
   year:[W('year',{name:yr,start:yr+'-01-01',end:yr+'-12-31',closed:''})],
   class:[W('class',{name:C1,books:B1,pass:'নাহু=33'}),W('class',{name:C2,books:B2,pass:''})],
   student:stu,
